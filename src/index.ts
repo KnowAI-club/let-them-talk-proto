@@ -295,11 +295,21 @@ export interface NodeOutputEntry {
   artifact?: ArtifactRef;
 }
 
+export interface NodeProgressEntry {
+  node_id: string;
+  pillar: string;
+  plugin_id: string;
+  state: 'QUEUED' | 'DISPATCHED' | 'COMPLETED' | 'FAILED';
+  elapsed_ms: number;
+  outcome: string;
+}
+
 export interface AwaitTaskGraphResponse {
   graph_id: string;
   completed: boolean;
   status: string;
   outputs: NodeOutputEntry[];
+  node_states?: NodeProgressEntry[];
 }
 
 export interface ApprovalTicketView {
@@ -395,6 +405,7 @@ export interface MeshRuntimeSettings {
     default_clarify_rounds: number;
     default_deadline_ms: number;
     watchdog_interval_ms: number;
+    fast_parallel_waves?: boolean;
     default_fallbacks: CapabilityPillarName[];
     pillar_default_tools: Record<string, string>;
   };
@@ -467,6 +478,7 @@ export function createDefaultRuntimeSettings(env: Record<string, string | undefi
       default_clarify_rounds: num('PAM_DEFAULT_CLARIFY_ROUNDS', 2),
       default_deadline_ms: num('PAM_DEFAULT_DEADLINE_MS', 120_000),
       watchdog_interval_ms: num('PAM_WATCHDOG_INTERVAL_MS', 1_000),
+      fast_parallel_waves: env.PAM_FAST_PARALLEL_WAVES !== 'false',
       default_fallbacks: [CapabilityPillar.RESEARCH, CapabilityPillar.CODING],
       pillar_default_tools: {
         PILLAR_RESEARCH: 'grok_bot.x_research',

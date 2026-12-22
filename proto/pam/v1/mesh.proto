@@ -346,6 +346,7 @@ message SubmitTaskGraphResponse {
   string approval_ticket_id           = 3; // Populated when DIFC blocks tainted mutation
   string approval_reason              = 4;
   repeated string planned_nodes       = 5; // Node IDs + routed plugin_ids
+  repeated string waves               = 6; // Parallel execution wave plan (e.g. "Wave 1: ...")
 }
 
 message ArtifactFeedbackRequest {
@@ -506,11 +507,21 @@ message AwaitTaskGraphRequest {
   uint32 timeout_ms = 2;
 }
 
+message NodeProgressEntry {
+  string node_id    = 1;
+  string pillar     = 2;
+  string plugin_id  = 3;
+  string state      = 4; // QUEUED | DISPATCHED | COMPLETED | FAILED
+  int64  elapsed_ms = 5;
+  string outcome    = 6;
+}
+
 message AwaitTaskGraphResponse {
-  string                   graph_id  = 1;
-  bool                     completed = 2;
-  string                   status    = 3; // RUNNING | COMPLETED | FAILED | NOT_FOUND
-  repeated NodeOutputEntry outputs   = 4;
+  string                     graph_id    = 1;
+  bool                       completed   = 2;
+  string                     status      = 3; // RUNNING | COMPLETED | FAILED | NOT_FOUND
+  repeated NodeOutputEntry   outputs     = 4;
+  repeated NodeProgressEntry node_states = 5;
 }
 
 message ResolveConflictRequest {
